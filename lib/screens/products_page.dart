@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../bloc/product_bloc.dart';
-import '../bloc/product_event.dart';
-import '../bloc/product_state.dart';
+import '../bloc/product/product_bloc.dart';
+import '../bloc/product/product_event.dart';
+import '../bloc/product/product_state.dart';
+import '../models/product.dart';
+import 'product_form_page.dart';
 
 class ProductsPage extends StatefulWidget {
   const ProductsPage({super.key});
@@ -37,6 +39,22 @@ class _ProductsPageState extends State<ProductsPage> {
     });
   }
 
+  // Open form page for Create (product == null) or Edit (product != null)
+  Future<void> _openForm({Product? product}) async {
+    final result = await Navigator.push<Product>(
+      context,
+      MaterialPageRoute(builder: (_) => ProductFormPage(product: product)),
+    );
+
+    if (result == null || !mounted) return;
+
+    if (product == null) {
+      context.read<ProductBloc>().add(AddLocalProduct(result));
+    } else {
+      context.read<ProductBloc>().add(UpdateLocalProduct(result));
+    }
+  }
+
   @override
   void dispose() {
     _debounce?.cancel();
@@ -48,6 +66,10 @@ class _ProductsPageState extends State<ProductsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Simple Pagination')),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _openForm(),
+        child: const Icon(Icons.add),
+      ),
       body: Column(
         children: [
           Padding(
@@ -114,14 +136,22 @@ class _ProductsPageState extends State<ProductsPage> {
                       // Product item
                       final product = state.products[index];
                       return ListTile(
-                        leading: Image.network(
-                          product.thumbnail,
-                          width: 50,
-                          height: 50,
-                          fit: BoxFit.cover,
-                        ),
+                        leading: product.thumbnail.isNotEmpty
+                            ? Image.network(
+                                product.thumbnail,
+                                width: 50,
+                                height: 50,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) =>
+                                    const Icon(Icons.image, size: 50),
+                              )
+                            : const Icon(Icons.image, size: 50),
                         title: Text('${product.id}. ${product.title}'),
                         subtitle: Text('\$${product.price}'),
+                        trailing: IconButton(
+                          icon: const Icon(Icons.edit),
+                          onPressed: () => _openForm(product: product),
+                        ),
                       );
                     },
                   );

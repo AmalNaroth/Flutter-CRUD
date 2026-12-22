@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:test_1/bloc/product_bloc.dart';
-import 'package:test_1/bloc/product_state.dart';
+import 'package:test_1/bloc/product/product_bloc.dart';
+import 'package:test_1/bloc/product/product_state.dart';
 
 void main() {
   test('ProductBloc starts in ProductLoading state', () {

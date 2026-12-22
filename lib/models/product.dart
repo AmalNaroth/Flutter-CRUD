@@ -14,9 +14,9 @@ class Product {
   factory Product.fromJson(Map<String, dynamic> json) {
     return Product(
       id: json['id'],
-      title: json['title'],
-      price: (json['price'] as num).toDouble(),
-      thumbnail: json['thumbnail'],
+      title: json['title'] ?? '',
+      price: (json['price'] as num? ?? 0).toDouble(),
+      thumbnail: json['thumbnail'] ?? '',
     );
   }
 }

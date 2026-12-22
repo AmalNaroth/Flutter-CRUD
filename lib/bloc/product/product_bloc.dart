@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
-import '../models/product.dart';
+import '../../models/product.dart';
 import 'product_event.dart';
 import 'product_state.dart';
 
@@ -18,6 +18,26 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     on<LoadProducts>(_loadProducts);
     on<LoadMoreProducts>(_loadMoreProducts);
     on<SearchProducts>(_searchProducts);
+    on<AddLocalProduct>(_addLocalProduct);
+    on<UpdateLocalProduct>(_updateLocalProduct);
+  }
+
+  // Insert newly created product at top of list
+  void _addLocalProduct(AddLocalProduct event, Emitter<ProductState> emit) {
+    products.insert(0, event.product);
+    emit(ProductLoaded(products: List.from(products), hasMore: hasMore));
+  }
+
+  // Replace edited product in list
+  void _updateLocalProduct(
+    UpdateLocalProduct event,
+    Emitter<ProductState> emit,
+  ) {
+    final index = products.indexWhere((p) => p.id == event.product.id);
+    if (index != -1) {
+      products[index] = event.product;
+      emit(ProductLoaded(products: List.from(products), hasMore: hasMore));
+    }
   }
 
   // Load first page (skip = 0)

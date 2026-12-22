@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'bloc/product_bloc.dart';
-import 'bloc/product_event.dart';
+import 'bloc/product/product_bloc.dart';
+import 'bloc/product/product_event.dart';
 import 'screens/products_page.dart';
 
 void main() {
