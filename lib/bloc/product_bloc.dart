@@ -9,6 +9,7 @@ import 'product_state.dart';
 class ProductBloc extends Bloc<ProductEvent, ProductState> {
   final int limit = 20; // How many items per page
   int skip = 0; // How many items to skip
+  String query = ''; // Current search text
   List<Product> products = []; // All loaded products
   bool hasMore = true; // Are there more pages?
   bool isLoading = false; // Stop duplicate API calls
@@ -16,6 +17,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   ProductBloc() : super(ProductLoading()) {
     on<LoadProducts>(_loadProducts);
     on<LoadMoreProducts>(_loadMoreProducts);
+    on<SearchProducts>(_searchProducts);
   }
 
   // Load first page (skip = 0)
@@ -25,6 +27,23 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   ) async {
     emit(ProductLoading());
 
+    query = '';
+    skip = 0;
+    products = [];
+    hasMore = true;
+
+    await _fetchPage();
+    emit(ProductLoaded(products: List.from(products), hasMore: hasMore));
+  }
+
+  // Search products (resets pagination back to skip = 0)
+  Future<void> _searchProducts(
+    SearchProducts event,
+    Emitter<ProductState> emit,
+  ) async {
+    emit(ProductLoading());
+
+    query = event.query.trim();
     skip = 0;
     products = [];
     hasMore = true;
@@ -66,9 +85,14 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     isLoading = true;
 
     try {
-      final url = Uri.parse(
-        'https://dummyjson.com/products?limit=$limit&skip=$skip',
-      );
+      final url =
+          query.isEmpty
+              ? Uri.parse(
+                'https://dummyjson.com/products?limit=$limit&skip=$skip',
+              )
+              : Uri.parse(
+                'https://dummyjson.com/products/search?q=${Uri.encodeQueryComponent(query)}&limit=$limit&skip=$skip',
+              );
       final response = await http.get(url);
 
       if (response.statusCode == 200) {
